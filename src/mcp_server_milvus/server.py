@@ -17,11 +17,21 @@ class MilvusConnector:
         token: Optional[str] = None,
         db_name: Optional[str] = "default"
     ):
-        self.client = MilvusClient(
-            uri=uri,
-            token=token,
-            db_name=db_name
-        )
+        self.uri = uri
+        self.token = token
+        self.db_name = db_name
+        self._client = None
+
+    @property
+    def client(self):
+        """Lazy initialization of MilvusClient"""
+        if self._client is None:
+            self._client = MilvusClient(
+                uri=self.uri,
+                token=self.token,
+                db_name=self.db_name
+            )
+        return self._client
 
     async def list_collections(self) -> List[str]:
         """List all collections in the database."""
@@ -560,6 +570,8 @@ def serve(
 
     @server.list_tools()
     async def list_tools() -> List[types.Tool]:
+        import sys
+        print("[DEBUG] list_tools called", file=sys.stderr, flush=True)
         return [
             types.Tool(
                 name="milvus-text-search",
